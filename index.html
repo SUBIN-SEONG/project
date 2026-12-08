@@ -224,6 +224,9 @@ input:not([type]),input[type=number],input[type=date],input[type=email],input[ty
 .err{min-height:1.4em;margin:10px 0 0;font-size:14px;color:var(--hot-d)}
 .err.ok{color:var(--leaf)}
 .center{text-align:center;margin:10px 0 0}
+.idbox{margin-top:14px;text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+.idbox b{display:block;font-size:clamp(20px,5.5vw,26px);line-height:1.3;color:var(--tom-d);word-break:break-all}
+.idbox span{display:block;margin-top:6px;font-weight:700}
 .acctbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:12px}
 .acctbox>div{flex:1 1 200px}
 .acctbox small{display:block;color:var(--mute);font-size:13px}
@@ -314,6 +317,8 @@ const KEY='hankki-v1';
 /* Supabase: project URL and publishable key are public by design; row-level security protects each user's data */
 const SB_URL='https://wcqltgassesxxofsfhwh.supabase.co',SB_KEY='sb_publishable_qRe4kQ3gdQHSzUOIxizhBA_BTHXD9OZ';
 let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const idOf=u=>String(u&&u.email||'');
 const acct={mode:'guest',user:null,status:'',last:'',timer:null,loading:false};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -434,12 +439,12 @@ open(`<div class="sh-h"><span class="ini" style="--c:${c[1]}">${esc(it.n[0])}</s
 <div class="row"><button class="btn ghost" data-act="e-ate">다 먹었어요</button><button class="btn ghost danger" data-act="e-waste">버렸어요</button></div>`)};
 const confirmS=a=>{ui.cf=a;const rs=a==='reset';open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">${rs?'샘플 데이터로 되돌릴까요?':'모두 비우고 새로 시작할까요?'}</h2>${xBtn}</div><p>${rs?'지금 냉장고, 장보기, 기록이 샘플 데이터로 바뀌어요.':'냉장고, 장보기, 기록이 모두 지워지고 기본 양념만 남아요.'} 되돌릴 수 없어요.</p><div class="row"><button class="btn ghost" data-act="close">취소</button><button class="btn primary" data-act="yes">${rs?'되돌리기':'비우기'}</button></div>`)};
 const rmItem=(id,waste)=>{S.items=S.items.filter(i=>i.id!==id);waste?S.stats.wasted++:S.stats.used++};
-const authMsg=e=>{const m=String(e&&e.message||e||'');if(/invalid login/i.test(m))return'이메일 또는 비밀번호가 맞지 않아요';if(/already (registered|exists)/i.test(m))return'이미 가입된 이메일이에요. 로그인해 주세요';if(/not confirmed/i.test(m))return'메일함의 인증 링크를 먼저 눌러 주세요';if(/rate|too many/i.test(m))return'요청이 많아요. 잠시 후 다시 시도해 주세요';if(/password/i.test(m))return'비밀번호는 6자 이상이어야 해요';if(/fetch|network/i.test(m))return'인터넷 연결을 확인해 주세요';return'문제가 생겼어요: '+m};
+const authMsg=e=>{const m=String(e&&e.message||e||'');if(/invalid login/i.test(m))return'이메일 또는 비밀번호가 맞지 않아요';if(/already (registered|exists)/i.test(m))return'사용 중인 이메일입니다';if(/not confirmed/i.test(m))return'메일함의 인증 링크를 먼저 눌러 주세요';if(/validate email|email address/i.test(m))return'이메일 형식이 맞지 않아요';if(/rate|too many/i.test(m))return'요청이 많아요. 잠시 후 다시 시도해 주세요';if(/password/i.test(m))return'비밀번호는 6자 이상이어야 해요';if(/fetch|network/i.test(m))return'인터넷 연결을 확인해 주세요';return'문제가 생겼어요: '+m};
 const authS=(msg='')=>{if(!sb){toast('이 주소에서는 로그인을 쓸 수 없어요');return}const su=ui.amode==='signup';
 open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">${su?'회원가입':'로그인'}</h2>${xBtn}</div>
 <p class="sub">로그인하면 휴대폰과 PC에서 같은 냉장고를 쓸 수 있어요.</p>
 <div class="seg" role="group" aria-label="로그인 또는 회원가입" style="margin-top:14px"><button type="button" data-act="amode" data-k="login" class="${su?'':'on'}" aria-pressed="${!su}">로그인</button><button type="button" data-act="amode" data-k="signup" class="${su?'on':''}" aria-pressed="${su}">회원가입</button></div>
-<form id="authf" class="form"><label for="a-email">이메일</label><input id="a-email" type="email" required autocomplete="email" placeholder="name@example.com" value="${esc(ui.aemail||'')}">
+<form id="authf" class="form" novalidate><label for="a-id">이메일</label><input id="a-id" type="email" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@example.com" value="${esc(ui.aid||'')}">
 <label for="a-pw">비밀번호</label><input id="a-pw" type="password" required minlength="6" autocomplete="${su?'new-password':'current-password'}" placeholder="6자 이상">
 <p id="a-err" class="err${msg?' ok':''}" role="alert">${esc(msg)}</p><button id="a-go" class="btn primary big">${su?'회원가입':'로그인'}</button></form>
 <p class="center"><button class="link" data-act="guest">로그인 없이 둘러보기</button></p><p class="note" style="margin:0;text-align:center">둘러보기는 샘플 데이터로 시작하고, 이 브라우저에만 저장돼요.</p>`)};
@@ -449,17 +454,23 @@ const startCloud=async user=>{acct.mode='cloud';acct.user=user;acct.last='';acct
   if(row&&row.data&&Array.isArray(row.data.items)){S=row.data;acct.last=JSON.stringify(S)}
   else{let g=null;try{g=JSON.parse(lsGet(KEY))}catch(e){}S=g&&Array.isArray(g.items)&&!g.sample?g:blank()}
   acct.loading=false;ui.sel.clear();ui.edit=false;lsSet('hankki-mode','cloud');setStatus(acct.last?'저장됨':'저장 중');render()};
-const authGo=async()=>{const email=$('#a-email').value.trim(),pw=$('#a-pw').value,su=ui.amode==='signup',err=$('#a-err'),btn=$('#a-go');
-  err.className='err';err.textContent='';if(pw.length<6){err.textContent='비밀번호는 6자 이상이어야 해요';return}
-  ui.aemail=email;btn.disabled=true;btn.textContent=su?'가입하는 중':'로그인하는 중';
+const authGo=()=>{const id=$('#a-id').value.trim().toLowerCase(),pw=$('#a-pw').value,su=ui.amode==='signup',err=$('#a-err');
+  err.className='err';err.textContent='';ui.aid=id;if(!EMAIL_RE.test(id)){err.textContent=id?'이메일 형식이 맞지 않아요. 예: name@naver.com':'이메일을 입력해 주세요';$('#a-id').focus();return}if(pw.length<6){err.textContent='비밀번호는 6자 이상이어야 해요';return}
+  if(su){ui.pend={id,pw};suConfirm();return}doAuth(id,pw,false)};
+const suConfirm=()=>{const id=ui.pend.id;open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">회원가입 확인</h2>${xBtn}</div>
+<div class="idbox"><b>${esc(id)}</b><span>이메일로 가입하시겠습니까?</span></div>
+<p class="sub" style="text-align:center;margin-top:12px">오타가 없는지 한 번 더 확인해 주세요. 가입한 뒤에는 이메일을 바꿀 수 없어요.</p>
+<p id="a-err" class="err" role="alert" style="text-align:center"></p>
+<div class="row" style="flex-wrap:nowrap"><button class="btn ghost" data-act="su-back">취소</button><button class="btn primary" id="a-go" data-act="su-ok">확인</button></div>`)};
+const doAuth=async(id,pw,su)=>{const err=$('#a-err'),btn=$('#a-go'),label=btn.textContent;const email=id;btn.disabled=true;btn.textContent=su?'가입하는 중':'로그인하는 중';
   try{const r=su?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error;
-    if(!r.data.session){ui.amode='login';authS('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.');return}
-    close();toast(su?'가입했어요. 환영해요':'로그인했어요');await startCloud(r.data.session.user)}
-  catch(e){err.textContent=authMsg(e);btn.disabled=false;btn.textContent=su?'회원가입':'로그인'}};
+    if(!r.data.session){ui.amode='login';ui.pend=null;authS('가입은 됐지만 바로 로그인되지 않았어요. 로그인해 주세요.');return}
+    ui.pend=null;close();toast(su?'가입했어요. 환영해요':'로그인했어요');await startCloud(r.data.session.user)}
+  catch(e){err.textContent=authMsg(e);btn.disabled=false;btn.textContent=label}};
 const acctS=()=>{if(acct.mode!=='cloud'){ui.amode=ui.amode||'login';authS();return}if(acct.status==='저장 실패')push();
-  open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">내 계정</h2>${xBtn}</div><p style="margin:8px 0 0;font-weight:700">${esc(acct.user.email||'')}</p><p class="sub">${acct.status==='저장 실패'?'저장에 실패해서 다시 시도하고 있어요. 인터넷 연결을 확인해 주세요.':'냉장고와 기록이 계정에 저장돼요. 휴대폰과 PC에서 같은 냉장고를 쓸 수 있어요.'}</p><div class="row"><button class="btn ghost" data-act="close">닫기</button><button class="btn ghost danger" data-act="logout">로그아웃</button></div>`)};
+  open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">내 계정</h2>${xBtn}</div><p style="margin:8px 0 0;font-weight:700">${esc(idOf(acct.user))}</p><p class="sub">${acct.status==='저장 실패'?'저장에 실패해서 다시 시도하고 있어요. 인터넷 연결을 확인해 주세요.':'냉장고와 기록이 계정에 저장돼요. 휴대폰과 PC에서 같은 냉장고를 쓸 수 있어요.'}</p><div class="row"><button class="btn ghost" data-act="close">닫기</button><button class="btn ghost danger" data-act="logout">로그아웃</button></div>`)};
 const logout=async()=>{if(acct.timer)await push();try{await sb.auth.signOut()}catch(e){}acct.mode='guest';acct.user=null;acct.last='';setStatus('');lsSet('hankki-mode','guest');S=load();ui.sel.clear();close();render();toast('로그아웃했어요')};
-const acctBox=()=>acct.mode==='cloud'?`<div class="acctbox"><div><b>${esc(acct.user.email||'')}</b><small>계정에 저장돼요 · 휴대폰과 PC에서 같은 냉장고</small></div><button class="btn ghost sm" data-act="logout">로그아웃</button></div>`:`<div class="acctbox"><div><b>둘러보기 모드</b><small>데이터가 이 브라우저에만 저장돼요</small></div>${sb?'<button class="btn primary sm" data-act="acct">로그인 · 회원가입</button>':''}</div>`;
+const acctBox=()=>acct.mode==='cloud'?`<div class="acctbox"><div><b>${esc(idOf(acct.user))}</b><small>계정에 저장돼요 · 휴대폰과 PC에서 같은 냉장고</small></div><button class="btn ghost sm" data-act="logout">로그아웃</button></div>`:`<div class="acctbox"><div><b>둘러보기 모드</b><small>데이터가 이 브라우저에만 저장돼요</small></div>${sb?'<button class="btn primary sm" data-act="acct">로그인 · 회원가입</button>':''}</div>`;
 
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,k=b.dataset.k,id=b.dataset.id;
@@ -487,7 +498,9 @@ case 'inc':case 'dec':{const it=S.items.find(i=>i.id===ui.ed?.id);if(!it)break;c
 case 'e-save':{const it=S.items.find(i=>i.id===ui.ed?.id);if(!it){close();break}it.exp=$('#e-e').value||it.exp;it.st=pn.querySelector('#e-st .on')?.dataset.v||it.st;it.q=ui.ed.q;if(it.q<=0)rmItem(it.id,false);close();render();toast(it.q<=0?`${it.n} 다 썼어요`:'저장했어요');break}
 case 'e-ate':case 'e-waste':{const it=S.items.find(i=>i.id===ui.ed?.id);if(!it){close();break}rmItem(it.id,a==='e-waste');close();render();toast(a==='e-waste'?'버린 재료로 기록했어요':`${it.n} 끝까지 다 먹었어요`);break}
 case 'acct':acctS();break;
-case 'amode':ui.aemail=$('#a-email')?.value||ui.aemail;ui.amode=k;authS();break;
+case 'amode':ui.aid=$('#a-id')?.value||ui.aid;ui.amode=k;authS();break;
+case 'su-ok':if(ui.pend)doAuth(ui.pend.id,ui.pend.pw,true);break;
+case 'su-back':ui.pend=null;ui.amode='signup';authS();break;
 case 'guest':lsSet('hankki-mode','guest');close();toast('둘러보기 모드예요. 언제든 로그인할 수 있어요');break;
 case 'logout':logout();break;
 case 'cook':cook(id);break;
