@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한끼냉장고</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and practical, for people cooking alone
+   IDEA a fridge door covered in name magnets, a sticky memo for what spoils soon, a door shelf of sauces
+   PICTURE the fridge itself: shelves of ingredient magnets with D-day tags you tap to pick
+   COLOUR soft sage band, deep herb green buttons, butter-yellow expiry memo, muted tomato only for D-day warnings
+   TYPE Jua display + Noto Sans KR text
+   LAYOUT tomato header, fridge overlapping it; picks column beside on wide screens; tab bar at bottom on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f2ee,#111413);--card:light-dark(#fff,#1b201e);--door:light-dark(#fbfbf9,#161a19);
+--ink:light-dark(#1c1f1d,#eef1ed);--mute:light-dark(#5f6561,#9ea6a1);--line:light-dark(#e1e0d9,#2c3330);
+--band:light-dark(#dfe9dc,#1c2820);--band-ink:light-dark(#24402c,#dce9d9);--band-sub:light-dark(#3d5a44,#a7c1aa);
+--tom:light-dark(#3f6b4a,#4b8058);--tom-h:light-dark(#33583d,#3f6b4a);--tom-d:light-dark(#2f5a3b,#93c9a0);
+--hot:#c9573f;--hot-d:light-dark(#a8432d,#ff8f76);--hot-s:light-dark(#fbe6df,#3a201a);
+--leaf:light-dark(#1f7a36,#64c87c);--leaf-s:light-dark(#e1f2e4,#1a3121);
+--yolk:#ffc83a;--yolk-s:light-dark(#fff0c4,#382e13);--yolk-ink:light-dark(#6e4d00,#ffd66b);
+--sh1:light-dark(#f2f3ef,#1c2120);--fz:light-dark(#ecf2fb,#151c26);--rt:light-dark(#f7f1e7,#1d1a15);--chip:light-dark(#efefea,#252b28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.6}
+h1,h2,h3{margin:0;font-weight:400;font-family:'Jua','Noto Sans KR',sans-serif;line-height:1.12;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.top{background:var(--band);color:var(--band-ink);padding:18px max(4vw,16px) 64px}
+.top.short{padding-bottom:20px}
+.tin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:44px;height:44px;flex:none}
+.brand h1{font-size:34px}
+.brand p{margin:2px 0 0;font-size:14px;color:var(--band-sub)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;font-size:13px;color:var(--mute);text-decoration:none}
+.nav svg{width:24px;height:24px}
+.nav a[aria-current=page]{color:var(--tom-d);font-weight:700}
+.wrap{max-width:1180px;margin:-44px auto 0;padding:0 max(4vw,16px)}
+.page{max-width:960px;margin:22px auto 0;padding:0 max(4vw,16px)}
+.page.wide{max-width:1180px}
+.home{display:grid;gap:18px}
+.fridge{position:relative;background:var(--door);border:1px solid var(--line);border-radius:26px;padding:20px clamp(14px,2.4vw,24px) 22px;box-shadow:0 14px 30px -22px #0007}
+.fridge::after{content:"";position:absolute;right:-6px;top:58px;width:10px;height:84px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(90deg,light-dark(#c9ccc6,#39413e),light-dark(#f4f5f1,#5c6461))}
+.fhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.fhead h2{font-size:34px}
+.fbtns{display:flex;gap:8px}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.primary{background:var(--tom);color:#fff}
+.primary:hover{background:var(--tom-h)}
+.ghost{background:var(--card);border:1.5px solid var(--line)}
+.danger{color:var(--hot-d)}
+.big{width:100%;min-height:56px;font-size:17px;border-radius:16px}
+.sm{min-height:40px;padding:0 14px;font-size:14px}
+.memo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 2px;padding:12px 14px;background:#f6e3a8;color:#4a3500;border-radius:4px 16px 16px 16px;box-shadow:0 8px 14px -12px #0008;transform:rotate(-.4deg)}
+.memo b{font:20px/1.1 'Jua',sans-serif}
+.mbtn{margin-left:auto;background:#24402c;color:#fff;min-height:40px;font-size:14px}
+.shelf{margin-top:12px;padding:12px;border-radius:18px;background:var(--sh1);border-bottom:3px solid var(--line)}
+.shelf.fz{background:var(--fz)}
+.shelf.rt{background:var(--rt)}
+.shead{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px}
+.shead h3{font-size:20px}
+.shead span{color:var(--mute);font-size:13px}
+.mags{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mag{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:58px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);text-align:left;transition:transform .12s}
+.mag:active{transform:scale(.97)}
+.mag.sel{border-color:var(--tom);box-shadow:inset 0 0 0 1.5px var(--tom)}
+.editing .mag{border-style:dashed}
+.ini{width:34px;height:34px;flex:none;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:18px/1 'Jua',sans-serif}
+.mag.sel .ini{background:var(--tom)}
+.tx{display:flex;flex-direction:column;line-height:1.25}
+.tx b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{font-size:13px;color:var(--mute);white-space:nowrap}
+.dd{margin-left:auto;align-self:flex-start;font-style:normal;font-size:13px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:999px;white-space:nowrap}
+.dd.bad{background:var(--hot);color:#fff}
+.dd.warn{background:var(--yolk-s);color:var(--yolk-ink)}
+.dd.ok{color:var(--mute);font-weight:500;padding:0}
+.empty{color:var(--mute);font-size:14px;margin:6px 2px}
+.door{margin-top:14px;padding:14px 12px;border-radius:18px;border:1.5px dashed var(--line)}
+.door h3{font-size:20px}
+.pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.pill{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:0 13px;min-height:40px;font-size:14px;display:inline-flex;align-items:center}
+.pill.on{background:var(--leaf-s);border-color:color-mix(in srgb,var(--leaf) 40%,transparent);color:var(--leaf);font-weight:700}
+.pill.off{color:var(--mute);text-decoration:line-through}
+.flabel{font-size:14px;color:var(--mute);margin-right:4px}
+.cta{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:14px;display:flex;gap:8px}
+.cta .big{flex:1;flex-direction:column;gap:0;line-height:1.25;box-shadow:0 10px 22px -10px #3f6b4a99}
+.cta .big span{font-size:13px;font-weight:500}
+.cta .ghost{min-height:56px;border-radius:16px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px}
+.side h3,.gh{font-size:22px;display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+.gh{margin-top:26px}
+.gh span{font:700 13px/1.6 'Noto Sans KR',sans-serif;padding:0 9px;border-radius:999px;background:var(--leaf-s);color:var(--leaf)}
+.gh.m span{background:var(--yolk-s);color:var(--yolk-ink)}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.cards.one{grid-template-columns:minmax(0,1fr)}
+.rc{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px}
+.rc:hover{border-color:color-mix(in srgb,var(--tom) 50%,var(--line))}
+.ico{width:48px;height:48px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--leaf-s);color:var(--leaf)}
+.rc.m .ico{background:var(--yolk-s);color:var(--yolk-ink)}
+.ico svg{width:28px;height:28px}
+.rb{display:flex;flex-direction:column;gap:2px}
+.rb b{font-size:17px}
+.rb small{color:var(--mute);font-size:13px}
+.u{font-style:normal;color:var(--hot-d);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chips i{font-style:normal;font-size:13px;padding:0 8px;border-radius:999px;background:var(--chip)}
+.chips i.hot{background:var(--hot-s);color:var(--hot-d);font-weight:700}
+.chips i.need{background:transparent;border:1.5px dashed var(--yolk-ink);color:var(--yolk-ink)}
+.link{background:none;border:0;color:var(--tom-d);font-weight:700;min-height:44px;padding:0;font-size:15px}
+.vhead h2{font-size:clamp(32px,5vw,42px)}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:16px 0 0}
+.filters .pills{margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;background:light-dark(#e8e7e1,#232927);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;min-height:40px;padding:0 13px;border-radius:9px;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px #0002}
+.note{color:var(--mute);font-size:13px;margin:24px 0 8px}
+.sgrid{display:grid;gap:8px 28px}
+.addrow{display:flex;gap:8px;margin:16px 0 12px}
+input:not([type]),input[type=number],input[type=date],input[type=email],input[type=password]{min-height:46px;width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.addrow input{flex:1}
+.shop,.log,.ing{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.shop li{display:flex;align-items:center;gap:6px;padding:2px 6px 2px 4px;border-bottom:1px solid var(--line)}
+.shop li:last-child,.log li:last-child,.ing li:last-child{border:0}
+.ckr{flex:1;display:flex;align-items:center;gap:12px;min-height:50px;border:0;background:none;text-align:left;padding:0 8px}
+.box{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center}
+.done .box{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.done .nm{text-decoration:line-through;color:var(--mute)}
+.x{width:44px;height:44px;flex:none;border:0;background:transparent;font-size:26px;line-height:1;color:var(--mute);border-radius:12px}
+.mv{margin-top:12px}
+.sug{display:grid;gap:8px}
+.sg{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.sg>div{flex:1}
+.sg b{font-size:16px}
+.sg em{font-style:normal;font-size:13px;font-weight:700;color:var(--leaf);margin-left:6px}
+.sg small{display:block;color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 10px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.st small{display:block;color:var(--mute);font-size:14px;margin-bottom:4px}
+.st b{font:400 clamp(38px,6vw,54px)/1 'Jua',sans-serif}
+.st span{font-size:15px;color:var(--mute);margin-left:4px}
+.st.hero{background:var(--tom);color:#fff;border-color:var(--tom)}
+.st.hero small,.st.hero span{color:#fff}
+.ratio{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.rl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.rl b{font:400 30px/1 'Jua',sans-serif;color:var(--leaf)}
+.bar{height:14px;border-radius:999px;background:var(--hot-s);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:999px}
+.log li{display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.log time{font:18px/1.3 'Jua',sans-serif;color:var(--tom-d);white-space:nowrap;min-width:66px}
+.log b{display:block}
+.log small{color:var(--mute);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row .btn{flex:1 1 180px}
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.open{display:block}
+.bd{position:absolute;inset:0;background:#0008}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 18px 0;animation:up .22s ease-out}
+.panel::after{content:"";display:block;height:calc(18px + env(safe-area-inset-bottom,0px))}
+.panel:focus{outline:none}
+.panel h3{font-size:21px;margin:20px 0 8px}
+.panel h3 small{font:500 13px 'Noto Sans KR',sans-serif;color:var(--mute);margin-left:4px}
+@keyframes up{from{transform:translateY(40px);opacity:.3}}
+.sh-h{display:flex;align-items:center;gap:12px}
+.sh-h h2{font-size:28px}
+.sh-h .ini{width:44px;height:44px;font-size:22px}
+.dh{display:flex;align-items:center;gap:14px;margin:-18px -18px 0;padding:22px 12px 18px 18px;background:var(--leaf-s);border-radius:24px 24px 0 0}
+.dh.m{background:var(--yolk-s)}
+.dh .ico{background:var(--card);width:58px;height:58px}
+.dh .ico svg{width:34px;height:34px}
+.dt{flex:1}
+.dh h2{font-size:30px}
+.dh p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.meta span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;white-space:nowrap}
+.hl{margin:12px 0 0;background:var(--hot-s);color:var(--hot-d);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px}
+.hl.y{background:var(--yolk-s);color:var(--yolk-ink)}
+.ing li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.mk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--leaf);color:#fff}
+.mk svg{width:13px;height:13px}
+.ing .no .mk{background:transparent;border:2px dashed var(--yolk-ink)}
+.ing .gone .mk{background:var(--mute)}
+.ing b small{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px}
+.amt{white-space:nowrap;font-weight:700}
+.s2{grid-column:2/4;font-size:13px;color:var(--mute)}
+.ing .mini{grid-column:2/4;justify-self:start;margin-top:4px}
+.mini{border:1.5px solid var(--tom);color:var(--tom-d);background:transparent;border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;font-weight:700}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps button{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;font-size:16px}
+.steps em{font-style:normal}
+.steps button span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:15px/1 'Jua',sans-serif}
+.steps button[aria-pressed=true]{color:var(--mute)}
+.steps button[aria-pressed=true] em{text-decoration:line-through}
+.steps button[aria-pressed=true] span{background:var(--leaf);color:#fff}
+.tip{margin-top:14px;background:var(--yolk-s);border-radius:14px;padding:12px 14px;font-size:15px}
+.tip b{color:var(--yolk-ink);margin-right:6px}
+.sbar{position:sticky;bottom:0;margin:18px -18px 0;padding:12px 18px;background:var(--bg);border-top:1px solid var(--line)}
+.donehd{text-align:center;padding:10px 0 4px}
+.donehd h2{font-size:34px;margin-top:8px}
+.donehd p{margin:6px 0 0;color:var(--mute)}
+.bigck{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--leaf);color:#fff}
+.bigck svg{width:32px;height:32px}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.qk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+.qk small{font-weight:500;color:var(--mute);font-size:13px}
+.qk:active{transform:scale(.96)}
+.form label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:6px}
+.stepper{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px}
+.stepper button{min-height:56px;border:0;background:transparent;font-size:26px}
+.stepper output{text-align:center;font:28px/1 'Jua',sans-serif}
+.acct{flex:none;border:1.5px solid color-mix(in srgb,var(--band-ink) 30%,transparent);background:transparent;color:var(--band-ink);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.acct.bad{border-color:var(--hot);color:var(--hot-d)}
+.err{min-height:1.4em;margin:10px 0 0;font-size:14px;color:var(--hot-d)}
+.err.ok{color:var(--leaf)}
+.center{text-align:center;margin:10px 0 0}
+.acctbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:12px}
+.acctbox>div{flex:1 1 200px}
+.acctbox small{display:block;color:var(--mute);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:700;transition:.2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){.panel{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(600px,92vw);max-height:88vh;border-radius:24px;animation:none}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:900px){body{padding-bottom:40px}.nav{position:static;display:flex;gap:4px;background:transparent;border:0;padding:0}.nav a{flex-direction:row;gap:8px;min-height:44px;padding:0 15px;border-radius:999px;color:var(--band-ink);font-size:15px}.nav svg{width:20px;height:20px}.nav a[aria-current=page]{background:var(--tom);color:#fff}.cta{bottom:16px}.sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.toast{bottom:40px}}
+@media(min-width:980px){.home{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:16px}}
+@media(max-width:420px){.brand h1{font-size:30px}.fhead h2{font-size:30px}.mags{grid-template-columns:repeat(2,minmax(0,1fr))}.mag{gap:8px;padding:8px}.ini{width:30px;height:30px;font-size:16px}.dd{padding:0 5px}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}.mag,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="tin">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><rect x="8" y="2" width="28" height="40" rx="7" fill="#3f6b4a"/><path d="M8 16h28" stroke="#dfe9dc" stroke-width="2.4"/><rect x="12.5" y="6.5" width="3" height="6" rx="1.5" fill="#dfe9dc"/><rect x="12.5" y="20" width="3" height="10" rx="1.5" fill="#dfe9dc"/><ellipse cx="26.5" cy="30" rx="6.2" ry="5.4" fill="#fff"/><circle cx="26.5" cy="30" r="2.7" fill="#f2c43a"/></svg>
+      <div><h1>한끼냉장고</h1><p id="greet">오늘 뭐 해먹지?</p></div>
+    </div>
+    <button class="acct" id="acct" data-act="acct" type="button">로그인</button>
+    <nav class="nav" aria-label="메뉴">
+      <a href="#fridge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 10h12M9 5.5v2M9 13v3.5"/></svg><span>내 냉장고</span></a>
+      <a href="#recipes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2.5zM19 18v3.5H6"/><path d="M9 7.5h6"/></svg><span>레시피</span></a>
+      <a href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.2l2.3 10.4a1.5 1.5 0 0 0 1.5 1.1h8.7a1.5 1.5 0 0 0 1.5-1.1L20.6 7.5H5.6"/><circle cx="9" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg><span>장보기</span></a>
+      <a href="#log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20.5h16M7.5 16.5v-5M12 16.5V6M16.5 16.5V9"/></svg><span>기록</span></a>
+    </nav>
+  </div>
+</header>
+<main id="view" class="wrap"></main>
+<div class="sheet" id="sheet"><div class="bd" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<datalist id="catlist"></datalist>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const CK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON={bowl:sv('<path d="M3.5 12h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 8.5c0-1.6 1.6-1.6 1.6-3.2M13.4 8.5c0-1.6 1.6-1.6 1.6-3.2"/>'),pot:sv('<rect x="4" y="9" width="16" height="10.5" rx="2.5"/><path d="M2 9h20M9.5 5.5h5M12 5.5V9"/>'),pan:sv('<circle cx="9.5" cy="13" r="6.5"/><path d="M16 13h6.5M7.5 12.5a2 2 0 0 1 2-2"/>'),noodle:sv('<path d="M3.5 12h17a8.5 8.5 0 0 1-17 0z"/><path d="M13.5 3l-3 9M18 4l-4.5 8"/>'),bread:sv('<path d="M6 11a3.5 3.5 0 0 1 1.5-7h9A3.5 3.5 0 0 1 18 11v9H6z"/><path d="M9 14.5h6"/>')};
+const CATS={veg:['채소','#5f9268'],meat:['고기·가공','#d64f64'],egg:['계란·두부·유제품','#d99a0b'],grain:['밥·면·빵','#ad7640'],pantry:['통조림·냉동','#4677cf']};
+/* name, unit, default qty, storage, shelf days, category, step, quick-add */
+const C=[['계란','개',10,'냉장',14,'egg',1,1],['대파','대',2,'냉장',7,'veg',.5,1],['양파','개',3,'실온',21,'veg',.5,1],['김치','g',500,'냉장',30,'veg',50,1],['두부','모',1,'냉장',5,'egg',.5,1],['애호박','개',1,'냉장',5,'veg',.5,1],['감자','개',3,'실온',14,'veg',1,1],['당근','개',1,'냉장',14,'veg',.5,0],['양배추','통',.5,'냉장',14,'veg',.25,1],['콩나물','g',300,'냉장',3,'veg',50,1],['팽이버섯','봉',1,'냉장',7,'veg',.5,0],['토마토','개',3,'냉장',7,'veg',1,0],['청양고추','개',5,'냉장',10,'veg',1,0],['우유','ml',900,'냉장',7,'egg',100,1],['슬라이스치즈','장',10,'냉장',30,'egg',1,1],['스팸','캔',1,'실온',365,'meat',.5,1],['베이컨','줄',8,'냉장',10,'meat',1,0],['소시지','개',10,'냉장',14,'meat',1,1],['돼지고기','g',300,'냉동',30,'meat',50,0],['어묵','장',4,'냉장',10,'meat',1,0],['밥','공기',2,'실온',90,'grain',1,1],['라면','봉',2,'실온',150,'grain',1,1],['떡볶이떡','g',400,'냉장',10,'grain',50,0],['식빵','장',8,'실온',5,'grain',1,0],['참치캔','캔',3,'실온',365,'pantry',1,1],['냉동만두','개',10,'냉동',90,'pantry',1,0],['김','봉',3,'실온',60,'pantry',1,0]];
+const CAT={};C.forEach(([n,u,q,st,d,c,step,qk])=>CAT[n]={n,u,q,st,d,c,step,qk});
+const SEA=['간장','설탕','소금','후추','식용유','참기름','고추장','고춧가루','다진마늘','된장','마요네즈','케첩','굴소스','버터'];
+const TOOLS=['프라이팬','냄비','전자레인지','에어프라이어'];
+/* sample recipes, 1 serving; ing: [name, amount, optional] */
+const R=[
+{id:'kimchi-rice',n:'김치볶음밥',t:10,tools:['프라이팬'],ty:'bowl',d:'신김치 처리에 최고인 자취 기본 메뉴',ing:[['밥',1],['김치',80],['계란',1,1],['대파',.5,1]],sea:['식용유','설탕','고춧가루','참기름'],steps:['대파를 송송 썰어 식용유에 볶아 파기름을 내요.','잘게 썬 김치와 설탕 한 꼬집을 넣고 김치가 부드러워질 때까지 볶아요.','밥을 넣고 고춧가루로 색을 맞추며 고루 볶아요.','불을 끄고 참기름을 두른 뒤 달걀 프라이를 올려요.'],tip:'김치 국물 1큰술을 넣으면 간이 깊어져요. 남은 김치는 찌개로 이어서 쓰기 좋아요.'},
+{id:'tuna-mayo',n:'참치마요덮밥',t:5,tools:['전자레인지'],ty:'bowl',d:'불 없이 5분, 통조림 하나로 끝',ing:[['밥',1],['참치캔',1],['김',1,1],['계란',1,1]],sea:['마요네즈','간장','설탕'],steps:['참치는 기름을 꼭 짜고 마요네즈 2큰술과 섞어요.','간장 1큰술, 설탕 ½큰술을 섞어 소스를 만들어요.','데운 밥 위에 참치마요를 올리고 소스를 뿌려요.','김을 잘게 부숴 올려요. 계란은 전자레인지 스크램블로 곁들여도 좋아요.'],tip:'참치 기름은 버리지 말고 볶음밥 기름으로 써도 돼요.'},
+{id:'spam-rice',n:'스팸계란볶음밥',t:10,tools:['프라이팬'],ty:'bowl',d:'짭짤한 스팸이 간을 다 해 주는 볶음밥',ing:[['밥',1],['스팸',.5],['계란',1],['대파',.5,1]],sea:['식용유','간장','후추'],steps:['스팸을 작게 깍둑 썰어 기름 없이 노릇하게 볶아요.','대파를 넣어 향을 내고, 팬 한쪽에 계란을 풀어 스크램블해요.','밥을 넣고 간장 ½큰술을 팬 가장자리에 둘러 눌린 향을 내요.','후추를 뿌려 마무리해요.'],tip:'남은 스팸 반 캔은 랩으로 감싸 냉장 보관하고 2~3일 안에 써요.'},
+{id:'zucchini-jeon',n:'애호박전',t:15,tools:['프라이팬'],ty:'pan',d:'애호박 반 개로 만드는 밥반찬',ing:[['애호박',.5],['계란',2]],sea:['소금','식용유'],steps:['애호박을 0.5cm 두께로 동그랗게 썰고 소금을 살짝 뿌려 5분 둬요.','계란을 풀고 소금 한 꼬집으로 간해요.','애호박 물기를 닦고 계란물을 입혀요.','기름 두른 팬에 중약불로 앞뒤 노릇하게 부쳐요.'],tip:'남은 애호박 반 개는 된장찌개에 넣으면 딱 맞아요.'},
+{id:'tofu-jorim',n:'두부조림',t:15,tools:['프라이팬'],ty:'pan',d:'두부 한 모로 며칠 먹는 밥도둑',ing:[['두부',1],['대파',.5,1],['청양고추',1,1]],sea:['간장','고춧가루','설탕','다진마늘','식용유'],steps:['두부를 1cm 두께로 썰어 키친타월로 물기를 빼요.','기름 두른 팬에 두부 앞뒤를 노릇하게 구워요.','간장 2큰술, 물 4큰술, 고춧가루·설탕·다진마늘 ½큰술씩 섞어 양념을 만들어요.','양념과 송송 썬 대파, 고추를 올리고 약불에서 자작해질 때까지 졸여요.'],tip:'식혀서 밀폐 용기에 담으면 2~3일 반찬으로 먹을 수 있어요.'},
+{id:'doenjang',n:'된장찌개',t:20,tools:['냄비'],ty:'pot',d:'자투리 채소를 한 번에 정리하는 찌개',ing:[['두부',.5],['애호박',.5],['양파',.5],['감자',1,1],['청양고추',1,1],['대파',.5,1]],sea:['된장','다진마늘','고춧가루'],steps:['물 400ml에 된장 1.5큰술을 풀어 끓여요.','감자와 양파를 먼저 넣고 5분 끓여요.','애호박, 두부, 다진마늘 ½큰술을 넣고 5분 더 끓여요.','대파, 고추, 고춧가루 약간으로 마무리해요.'],tip:'남은 채소는 뭐든 넣어도 되는 메뉴예요. 버섯, 양배추도 잘 어울려요.'},
+{id:'tuna-kimchi',n:'참치김치찌개',t:20,tools:['냄비'],ty:'pot',d:'고기 없이 참치캔으로 끓이는 김치찌개',ing:[['김치',150],['참치캔',1],['두부',.5,1],['양파',.5,1],['대파',.5,1]],sea:['고춧가루','다진마늘','설탕'],steps:['냄비에 김치와 참치 기름을 넣고 2~3분 볶아요.','물 400ml를 붓고 양파, 다진마늘을 넣어 끓여요.','끓어오르면 참치와 두부를 넣고 5분 더 끓여요.','고춧가루, 설탕 한 꼬집으로 맛을 맞추고 대파를 올려요.'],tip:'김치가 덜 익었다면 식초를 아주 조금 넣으면 신김치 맛이 나요.'},
+{id:'egg-roll',n:'계란말이',t:10,tools:['프라이팬'],ty:'pan',d:'계란 3개로 만드는 도시락 반찬',ing:[['계란',3],['대파',.5,1],['당근',.5,1]],sea:['소금','식용유'],steps:['계란에 소금 한 꼬집을 넣고 곱게 풀어요.','대파와 당근을 아주 잘게 다져 계란물에 섞어요.','약불로 달군 팬에 계란물을 얇게 붓고 반쯤 익으면 끝에서부터 말아요.','남은 계란물을 이어 부어 같은 방식으로 말고, 한 김 식혀 썰어요.'],tip:'불을 약하게 유지하는 게 가장 중요해요.'},
+{id:'cabbage-egg',n:'양배추계란볶음',t:10,tools:['프라이팬'],ty:'pan',d:'남은 양배추를 빠르게 정리하는 볶음',ing:[['양배추',.25],['계란',2]],sea:['식용유','굴소스','후추'],steps:['양배추를 한입 크기로 썰어요.','팬에 계란을 스크램블해 반쯤 익으면 덜어 둬요.','같은 팬에 양배추를 센불로 숨이 죽을 때까지 볶아요.','계란을 다시 넣고 굴소스 ½큰술, 후추로 마무리해요.'],tip:'굴소스가 없으면 간장 ½큰술과 설탕 한 꼬집으로 대신해요.'},
+{id:'tteokbokki',n:'떡볶이',t:15,tools:['냄비'],ty:'pot',d:'1인분 분식을 집에서 끝내기',ing:[['떡볶이떡',200],['어묵',2],['대파',.5,1],['양배추',.25,1]],sea:['고추장','설탕','간장','고춧가루'],steps:['떡은 찬물에 10분 담가 불려요.','물 300ml에 고추장 1.5큰술, 설탕 1큰술, 간장 ½큰술, 고춧가루 ½큰술을 풀어 끓여요.','떡과 어묵, 양배추를 넣고 저어 가며 끓여요.','국물이 걸쭉해지면 대파를 넣고 불을 꺼요.'],tip:'남은 떡은 한 번 먹을 만큼씩 나눠 냉동하면 오래가요.'},
+{id:'kongnamul',n:'콩나물국',t:15,tools:['냄비'],ty:'pot',d:'유통기한 짧은 콩나물을 바로 쓰는 국',ing:[['콩나물',150],['대파',.5,1],['청양고추',1,1]],sea:['소금','다진마늘'],steps:['콩나물을 씻어 물 500ml와 함께 냄비에 넣어요.','뚜껑을 덮고 중불에서 5분 끓여요. 중간에 열면 비린내가 날 수 있어요.','다진마늘 ½큰술을 넣고 소금으로 간해요.','대파와 고추를 넣고 1분 더 끓여요.'],tip:'콩나물은 사 온 지 2~3일 안에 쓰는 게 좋아요.'},
+{id:'potato-stir',n:'감자채볶음',t:15,tools:['프라이팬'],ty:'pan',d:'오래 두면 싹이 나는 감자 처리 반찬',ing:[['감자',2],['양파',.5,1],['당근',.5,1]],sea:['소금','식용유','후추'],steps:['감자를 얇게 채 썰어 찬물에 5분 담가 전분을 빼요.','물기를 빼고 기름 두른 팬에 중불로 볶아요.','감자가 반쯤 투명해지면 양파, 당근을 넣어 함께 볶아요.','소금, 후추로 간해요.'],tip:'감자는 빛을 피해 서늘한 곳에 두고, 싹이 나면 그 부분을 도려내요.'},
+{id:'tomato-egg',n:'토마토계란볶음',t:10,tools:['프라이팬'],ty:'pan',d:'물러지기 시작한 토마토 살리기',ing:[['토마토',2],['계란',2],['대파',.5,1]],sea:['식용유','소금','설탕'],steps:['토마토는 한입 크기로, 대파는 송송 썰어요.','계란을 스크램블해 70% 익으면 덜어 둬요.','파기름을 내고 토마토를 넣어 즙이 나올 때까지 볶아요.','계란을 다시 넣고 소금, 설탕 한 꼬집으로 간해요.'],tip:'밥 위에 올려 덮밥으로 먹어도 좋아요.'},
+{id:'egg-jjim',n:'전자레인지 계란찜',t:5,tools:['전자레인지'],ty:'bowl',d:'불 없이 3분, 설거지는 그릇 하나',ing:[['계란',2],['대파',.5,1]],sea:['소금','참기름'],steps:['계란 2개에 물 100ml와 소금 한 꼬집을 넣고 곱게 풀어요.','전자레인지용 그릇에 담고 송송 썬 대파를 올려요.','랩을 씌워 구멍을 몇 개 낸 뒤 2분 30초에서 3분 돌려요.','참기름 한 방울로 마무리해요.'],tip:'1분씩 끊어서 돌리면 넘치지 않아요.'},
+{id:'kimchi-ramen',n:'김치치즈라면',t:7,tools:['냄비'],ty:'noodle',d:'라면 하나로 냉장고 자투리 정리',ing:[['라면',1],['김치',50],['계란',1,1],['슬라이스치즈',1,1],['대파',.5,1]],sea:[],steps:['물 550ml에 김치를 넣고 끓여요.','끓으면 면과 스프를 넣어요.','2분 뒤 계란을 넣고 휘젓지 말고 익혀요.','불을 끄고 치즈와 대파를 올려요.'],tip:'김치를 먼저 끓이면 국물 맛이 깊어져요.'},
+{id:'bacon-enoki',n:'베이컨팽이말이',t:10,tools:['프라이팬'],ty:'pan',d:'재료 두 개로 만드는 반찬',ing:[['베이컨',6],['팽이버섯',1]],sea:['후추'],steps:['팽이버섯 밑동을 자르고 6등분해요.','베이컨으로 팽이버섯을 돌돌 말아요.','이음새가 아래로 가게 팬에 올려 중불로 굴려 가며 구워요.','후추를 뿌려 마무리해요.'],tip:'에어프라이어가 있다면 180도에서 10분 구워도 돼요.'},
+{id:'french-toast',n:'프렌치토스트',t:10,tools:['프라이팬'],ty:'bread',d:'마른 식빵과 남은 우유를 같이 해결',ing:[['식빵',2],['계란',1],['우유',50,1]],sea:['설탕','식용유'],steps:['계란, 우유, 설탕 1큰술을 섞어요.','식빵을 반으로 잘라 계란물에 앞뒤로 적셔요.','약불로 달군 팬에 기름을 살짝 두르고 앞뒤 노릇하게 구워요.','설탕을 살짝 뿌려 먹어요.'],tip:'버터가 있다면 기름 대신 버터로 구우면 더 고소해요.'},
+{id:'sausage-stir',n:'소시지야채볶음',t:10,tools:['프라이팬'],ty:'pan',d:'케첩 소스로 만드는 단짠 반찬',ing:[['소시지',5],['양파',.5],['당근',.5,1]],sea:['케첩','굴소스','설탕','식용유'],steps:['소시지에 칼집을 내고 양파, 당근은 한입 크기로 썰어요.','기름 두른 팬에 당근, 양파, 소시지 순서로 볶아요.','케첩 2큰술, 굴소스 ½큰술, 설탕 ½큰술을 넣어요.','소스가 고루 묻으면 불을 꺼요.'],tip:'굴소스가 없으면 간장으로 대신해도 돼요.'},
+{id:'mandu-guk',n:'만둣국',t:15,tools:['냄비'],ty:'pot',d:'냉동만두로 든든한 한 그릇',ing:[['냉동만두',6],['계란',1,1],['대파',.5,1],['김',1,1]],sea:['간장','다진마늘','소금'],steps:['물 500ml에 간장 1큰술, 다진마늘 ½큰술을 넣고 끓여요.','끓으면 냉동만두를 넣고 떠오를 때까지 5분 끓여요.','계란을 풀어 둘러 넣고 대파를 올려요.','소금으로 간하고 김을 부숴 올려요.'],tip:'떡이 남았다면 함께 넣어 떡만둣국으로 만들어도 좋아요.'},
+{id:'jeyuk',n:'제육볶음',t:20,tools:['프라이팬'],ty:'pan',d:'냉동해 둔 돼지고기 한 팩 해결',ing:[['돼지고기',200],['양파',.5],['대파',.5,1],['양배추',.25,1]],sea:['고추장','고춧가루','간장','설탕','다진마늘'],steps:['고추장 1.5큰술, 고춧가루·간장·설탕·다진마늘 ½큰술씩 섞어 양념을 만들어요.','해동한 돼지고기를 양념에 10분 재워요.','팬에 고기를 먼저 볶다가 양파, 양배추를 넣어요.','채소 숨이 죽으면 대파를 넣고 마무리해요.'],tip:'고기는 전날 냉장실로 옮겨 두면 자연 해동돼요.'}];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b};
+const FR={.25:'¼',.5:'½',.75:'¾'};
+const fmt=(q,u)=>{q=+q||0;if(u==='g'||u==='ml')return Math.round(q)+u;const w=Math.floor(q+1e-9),f=+(q-w).toFixed(2);if(!f)return w+u;if(FR[f])return(w||'')+FR[f]+u;return +q.toFixed(1)+u};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const plus=n=>{const d=today();d.setDate(d.getDate()+n);return iso(d)};
+const left=e=>{if(!e)return 999;const[y,m,d]=e.split('-').map(Number);return Math.round((new Date(y,m-1,d)-today())/864e5)};
+const md=e=>{const[,m,d]=e.split('-').map(Number);return`${m}월 ${d}일`};
+let nid=Date.now();const uid=()=>'i'+(nid++).toString(36);
+const mk=(n,q,days)=>{const c=CAT[n];return{id:uid(),n,q,u:c.u,st:c.st,exp:plus(days),c:c.c}};
+const seaSet=on=>Object.fromEntries(SEA.map(s=>[s,on(s)]));
+const seed=()=>({sample:true,
+  items:[['계란',4,9],['대파',1,4],['양파',1.5,12],['김치',300,20],['두부',1,2],['애호박',1,1],['슬라이스치즈',3,15],['우유',300,3],['냉동만두',8,60],['돼지고기',200,30],['밥',2,90],['참치캔',2,300],['라면',2,120],['감자',2,10]].map(a=>mk(...a)),
+  sea:seaSet(s=>!['굴소스','버터'].includes(s)),tools:{프라이팬:true,냄비:true,전자레인지:true,에어프라이어:false},
+  shop:[{n:'양배추',done:false},{n:'토마토',done:false}],stats:{cooked:6,used:17,rescued:5,wasted:1},
+  log:[{d:plus(-1),n:'김치볶음밥',it:['밥','김치','계란']},{d:plus(-3),n:'애호박전',it:['애호박','계란']},{d:plus(-4),n:'참치김치찌개',it:['김치','참치캔','두부']}]});
+const blank=()=>({sample:false,items:[],sea:seaSet(s=>['간장','설탕','소금','식용유'].includes(s)),tools:{프라이팬:true,냄비:true,전자레인지:true,에어프라이어:false},shop:[],stats:{cooked:0,used:0,rescued:0,wasted:0},log:[]});
+const KEY='hankki-v1';
+/* Supabase: project URL and publishable key are public by design; row-level security protects each user's data */
+const SB_URL='https://wcqltgassesxxofsfhwh.supabase.co',SB_KEY='sb_publishable_qRe4kQ3gdQHSzUOIxizhBA_BTHXD9OZ';
+let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+const acct={mode:'guest',user:null,status:'',last:'',timer:null,loading:false};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const load=()=>{try{const s=JSON.parse(lsGet(KEY));if(s&&Array.isArray(s.items))return s}catch(e){}return seed()};
+const save=()=>{if(acct.mode==='cloud')queuePush();else lsSet(KEY,JSON.stringify(S))};
+const queuePush=()=>{if(acct.loading||JSON.stringify(S)===acct.last)return;clearTimeout(acct.timer);setStatus('저장 중');acct.timer=setTimeout(push,700)};
+const push=async()=>{clearTimeout(acct.timer);acct.timer=null;if(acct.mode!=='cloud'||!acct.user)return;const j=JSON.stringify(S);
+  try{const{error}=await sb.from('user_state').upsert({user_id:acct.user.id,data:S,updated_at:new Date().toISOString()});if(error)throw error;acct.last=j;setStatus('저장됨')}catch(e){console.warn(e);setStatus('저장 실패')}};
+const setStatus=t=>{acct.status=t;paintAcct()};
+const paintAcct=()=>{const b=document.getElementById('acct');if(!b)return;b.textContent=acct.mode==='cloud'?(acct.status||'저장됨'):(sb?'로그인':'둘러보기');b.classList.toggle('bad',acct.status==='저장 실패')};
+let S=load();
+const ui={tab:'fridge',sel:new Set(),edit:false,time:0,more:false,ed:null,cur:null,cf:null};
+
+const hv=n=>{let q=0,d=999;for(const i of S.items)if(i.n===n){q+=i.q;d=Math.min(d,left(i.exp))}return{q,d}};
+const unitOf=n=>(S.items.find(i=>i.n===n)||CAT[n]||{u:'개'}).u;
+const selNames=()=>[...ui.sel].map(id=>S.items.find(i=>i.id===id)).filter(Boolean).map(i=>i.n);
+const urg=d=>d<=1?4:d<=3?2.5:d<=7?1.3:1;
+const ev=r=>{const sn=selNames(),use=[],miss=[];for(const[n,need,opt]of r.ing){const h=hv(n);if(h.q>0)use.push({n,need,q:h.q,d:h.d});else if(!opt)miss.push(n)}const hit=use.filter(u=>sn.includes(u.n)).length;return{r,use,miss,hit,sea:r.sea.filter(s=>!S.sea[s]),tool:r.tools.every(t=>S.tools[t]),hot:use.filter(u=>u.d<=3),sc:use.reduce((a,u)=>a+urg(u.d),0)+hit*6-miss.length*3}};
+const recs=()=>{const sn=selNames(),all=R.map(ev).filter(e=>e.tool&&(!ui.time||e.r.t<=ui.time)&&(!sn.length||e.hit)).sort((a,b)=>b.sc-a.sc);return{ready:all.filter(e=>!e.miss.length),one:all.filter(e=>e.miss.length===1),more:all.filter(e=>e.miss.length>1)}};
+
+const tag=i=>{const d=left(i.exp);if(d<0)return['bad','지남'];if(d===0)return['bad','오늘'];if(d<=3)return['bad','D-'+d];if(d<=7)return['warn','D-'+d];if(d<=30)return['ok','D-'+d];return null};
+const mag=i=>{const s=ui.sel.has(i.id),t=tag(i);return`<button class="mag${s?' sel':''}" data-act="mag" data-id="${i.id}" aria-pressed="${s}"><span class="ini" style="--c:${(CATS[i.c]||CATS.pantry)[1]}">${s?CK:esc(i.n[0])}</span><span class="tx"><b>${esc(i.n)}</b><small>${fmt(i.q,i.u)}</small></span>${t?`<em class="dd ${t[0]}">${t[1]}</em>`:''}</button>`};
+const ST=[['냉장','fr','냉장실'],['냉동','fz','냉동실'],['실온','rt','실온 선반']];
+const shelf=([st,k,lb])=>{const its=S.items.filter(i=>i.st===st).sort((a,b)=>left(a.exp)-left(b.exp));return`<div class="shelf ${k}"><div class="shead"><h3>${lb}</h3><span>${its.length}가지</span></div>${its.length?`<div class="mags">${its.map(mag).join('')}</div>`:'<p class="empty">비어 있어요. 재료 추가로 채워 보세요.</p>'}</div>`};
+const card=e=>`<button class="rc${e.miss.length?' m':''}" data-act="open" data-id="${e.r.id}"><span class="ico">${ICON[e.r.ty]}</span><span class="rb"><b>${e.r.n}</b><small>${e.r.t}분 · ${e.r.tools.join(', ')}${e.hot.length?' · <i class="u">임박 재료 사용</i>':''}</small><span class="chips">${e.use.map(u=>`<i class="${u.d<=3?'hot':''}">${u.n}</i>`).join('')}${e.miss.map(n=>`<i class="need">+ ${n} 필요</i>`).join('')}</span></span></button>`;
+const toolPills=()=>`<span class="flabel">내 조리도구</span>${TOOLS.map(t=>`<button class="pill${S.tools[t]?' on':''}" data-act="tool" data-k="${t}" aria-pressed="${!!S.tools[t]}">${t}</button>`).join('')}`;
+
+const home=()=>{const{ready}=recs(),ug=S.items.filter(i=>left(i.exp)<=3).sort((a,b)=>left(a.exp)-left(b.exp)),n=ui.sel.size;
+return`<div class="home"><div class="hm">
+<section class="fridge${ui.edit?' editing':''}" aria-label="내 냉장고">
+<div class="fhead"><div><h2>내 냉장고</h2><p class="sub">${S.items.length}가지 재료 · ${ui.edit?'고칠 재료를 누르세요':'요리에 꼭 쓸 재료를 눌러 고르세요'}</p></div><div class="fbtns"><button class="btn ghost" data-act="edit" aria-pressed="${ui.edit}">${ui.edit?'편집 끝':'편집'}</button><button class="btn primary" data-act="add">+ 재료 추가</button></div></div>
+${ug.length?`<div class="memo"><b>곧 상해요</b><span>${ug.slice(0,4).map(i=>`${esc(i.n)} ${tag(i)[1]}`).join(' · ')}</span><button class="btn mbtn" data-act="use-urgent">이 재료로 요리 찾기</button></div>`:''}
+${ST.map(shelf).join('')}
+<div class="door"><h3>문 칸 · 양념</h3><p class="sub">가진 양념을 켜 두면 레시피에 반영돼요.</p><div class="pills">${SEA.map(s=>`<button class="pill${S.sea[s]?' on':''}" data-act="sea" data-k="${s}" aria-pressed="${!!S.sea[s]}">${s}</button>`).join('')}</div></div>
+</section>
+<div class="cta"><button class="btn primary big" data-act="go-rec">${n?`고른 재료 ${n}개로 레시피 찾기`:'내 냉장고로 레시피 찾기'}<span>지금 바로 가능 ${ready.length}개</span></button>${n?'<button class="btn ghost" data-act="clear-sel">선택 해제</button>':''}</div>
+</div>
+<aside class="side"><h3>지금 바로 만들 수 있어요</h3><div class="cards one">${ready.slice(0,4).map(card).join('')||'<p class="empty">재료를 조금 더 채우면 추천이 나와요.</p>'}</div><button class="link" data-act="go-rec">추천 전부 보기 →</button></aside></div>`};
+
+const recipes=()=>{const{ready,one,more}=recs(),sn=selNames();
+return`<div class="vhead"><h2>추천 레시피</h2><p class="sub">${sn.length?`고른 재료(${sn.map(esc).join(', ')})가 들어간 요리만 보여줘요.`:'냉장고 재료 전체로 추천해요. 기한이 임박한 재료를 쓰는 요리가 위로 와요.'}</p>${sn.length?'<button class="link" data-act="clear-sel">고른 재료 해제하고 전체 보기</button>':''}</div>
+<div class="filters"><div class="seg" role="group" aria-label="조리 시간">${[[0,'시간 전체'],[10,'10분 이하'],[20,'20분 이하']].map(([v,l])=>`<button data-act="time" data-k="${v}" class="${ui.time===v?'on':''}" aria-pressed="${ui.time===v}">${l}</button>`).join('')}</div><div class="pills">${toolPills()}</div></div>
+<h3 class="gh">지금 바로 가능 <span>${ready.length}</span></h3>${ready.length?`<div class="cards">${ready.map(card).join('')}</div>`:'<p class="empty">조건에 맞는 요리가 없어요. 필터를 바꿔 보세요.</p>'}
+<h3 class="gh m">1개만 더 있으면 <span>${one.length}</span></h3>${one.length?`<div class="cards">${one.map(card).join('')}</div>`:'<p class="empty">없어요.</p>'}
+${more.length?`<p><button class="link" data-act="more">${ui.more?'접기':`재료가 2개 이상 부족한 요리 ${more.length}개 더 보기`}</button></p>${ui.more?`<div class="cards">${more.map(card).join('')}</div>`:''}`:''}
+<p class="note">샘플 레시피 ${R.length}개로 동작하는 시제품이에요. 나중에 공공데이터 레시피로 바꿀 예정이에요.</p>`};
+
+const shop=()=>{const sug={};R.map(ev).filter(e=>e.tool&&e.miss.length===1).forEach(e=>{(sug[e.miss[0]]??=[]).push(e.r.n)});const sl=Object.entries(sug).sort((a,b)=>b[1].length-a[1].length),dn=S.shop.filter(s=>s.done).length;
+return`<div class="vhead"><h2>장보기</h2><p class="sub">필요한 만큼만 사요. 산 재료는 체크하고 냉장고에 바로 넣을 수 있어요.</p></div>
+<div class="sgrid"><section><form id="shopf" class="addrow" autocomplete="off"><label class="sr" for="shop-in">사야 할 재료</label><input id="shop-in" list="catlist" placeholder="사야 할 재료 입력"><button class="btn primary">담기</button></form>
+${S.shop.length?`<ul class="shop">${S.shop.map((s,k)=>`<li class="${s.done?'done':''}"><button class="ckr" data-act="shop-ck" data-k="${k}" aria-pressed="${s.done}"><span class="box">${s.done?CK:''}</span><span class="nm">${esc(s.n)}</span></button><button class="x" data-act="shop-del" data-k="${k}" aria-label="${esc(s.n)} 삭제">×</button></li>`).join('')}</ul>`:'<p class="empty">장보기 목록이 비어 있어요.</p>'}
+${dn?`<button class="btn primary big mv" data-act="shop-move">산 재료 ${dn}개 냉장고에 넣기</button>`:''}</section>
+<section><h3 class="gh" style="margin-top:12px">이것만 사면 만들 수 있어요</h3><p class="sub" style="margin:-6px 0 12px">냉장고에 딱 1개만 부족한 요리를 모았어요.</p><div class="sug">${sl.map(([n,rs])=>{const inS=S.shop.some(s=>s.n===n);return`<div class="sg"><div><b>${n}</b><em>${rs.length}가지 요리</em><small>${rs.slice(0,3).join(', ')}${rs.length>3?` 외 ${rs.length-3}개`:''}</small></div><button class="btn ${inS?'ghost':'primary'} sm" data-act="shop-add" data-k="${n}"${inS?' disabled':''}>${inS?'담음':'담기'}</button></div>`}).join('')||'<p class="empty">지금은 없어요.</p>'}</div><p class="note">1인 가구라면 소포장이나 낱개 상품을 고르면 남는 양이 줄어요.</p></section></div>`};
+
+const logv=()=>{const s=S.stats,tot=s.used+s.wasted,p=tot?Math.round(s.used/tot*100):0;
+return`<div class="vhead"><h2>나의 기록</h2><p class="sub">버리지 않고 끝까지 쓴 만큼 쌓여요.</p></div>
+<div class="stats"><div class="st hero"><small>버리지 않고 쓴 재료</small><b>${s.used}</b><span>개</span></div><div class="st"><small>기한 임박 재료 구출</small><b>${s.rescued}</b><span>개</span></div><div class="st"><small>해 먹은 요리</small><b>${s.cooked}</b><span>번</span></div><div class="st"><small>버린 재료</small><b>${s.wasted}</b><span>개</span></div></div>
+<div class="ratio"><div class="rl"><span>버리지 않은 비율</span><b>${p}%</b></div><div class="bar"${tot?'':' style="background:var(--chip)"'} role="img" aria-label="버리지 않은 비율 ${p}%"><i style="width:${p}%"></i></div></div>
+<h3 class="gh">요리 기록</h3>${S.log.length?`<ul class="log">${S.log.slice(0,20).map(l=>`<li><time>${md(l.d)}</time><div><b>${esc(l.n)}</b><small>${l.it.map(esc).join(', ')}</small></div></li>`).join('')}</ul>`:'<p class="empty">아직 기록이 없어요. 레시피에서 요리 완료를 눌러 보세요.</p>'}
+<h3 class="gh">설정</h3>${acctBox()}<div class="pills">${toolPills()}</div>
+<div class="row"><button class="btn ghost" data-act="reset">샘플 데이터로 되돌리기</button><button class="btn ghost danger" data-act="wipe">모두 비우고 새로 시작</button></div>
+<p class="note">${S.sample?'지금 보이는 재료와 기록은 샘플이에요. ':''}${acct.mode==='cloud'?'데이터는 내 계정에 저장돼요.':'데이터는 이 브라우저에만 저장돼요.'}</p>`};
+
+const hdr=()=>{const u=S.items.filter(i=>left(i.exp)<=3).length,d=new Date();
+$('#greet').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 · ${u?`곧 상하는 재료가 ${u}개 있어요`:'오늘 뭐 해먹지?'}`;
+$('#top').classList.toggle('short',ui.tab!=='fridge');
+document.querySelectorAll('.nav a').forEach(a=>a.getAttribute('href')==='#'+ui.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+const VIEWS={fridge:home,recipes,shop,log:logv};
+const render=()=>{ui.sel.forEach(id=>{if(!S.items.some(i=>i.id===id))ui.sel.delete(id)});hdr();const v=$('#view');v.className=ui.tab==='fridge'?'wrap':'page'+(ui.tab==='recipes'?' wide':'');v.innerHTML=VIEWS[ui.tab]();save()};
+
+const sh=$('#sheet'),pn=$('#panel');
+const open=html=>{pn.innerHTML=html;sh.classList.add('open');document.body.style.overflow='hidden';pn.scrollTop=0;pn.focus({preventScroll:true})};
+const close=()=>{sh.classList.remove('open');document.body.style.overflow='';ui.ed=null;ui.cur=null};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)};
+const go=t=>{if(location.hash==='#'+t){render();window.scrollTo(0,0)}else location.hash=t};
+const seg=(id,v)=>`<div class="seg" id="${id}" role="group">${['냉장','냉동','실온'].map(s=>`<button type="button" data-act="seg" data-v="${s}" class="${s===v?'on':''}">${s}</button>`).join('')}</div>`;
+const xBtn='<button class="x" data-act="close" aria-label="닫기">×</button>';
+
+const detail=id=>{const r=R.find(x=>x.id===id);if(!r)return;ui.cur=id;const e=ev(r);
+const rows=r.ing.map(([n,need,opt])=>{const h=hv(n),u=unitOf(n),ok=h.q>0,inS=S.shop.some(s=>s.n===n);
+const st=ok?(h.q+1e-9<need?`냉장고에 ${fmt(h.q,u)}뿐이에요. 있는 만큼만 써도 돼요`:`냉장고에 ${fmt(h.q,u)} 있어요${h.d<=3?` · <b class="u">${h.d<=0?'오늘까지':'D-'+h.d}</b>`:''}`):(opt?'없어도 만들 수 있어요':'냉장고에 없어요');
+return`<li class="${ok?'have':'no'}"><span class="mk">${ok?CK:''}</span><b>${n}${opt?'<small>선택</small>':''}</b><span class="amt">${fmt(need,u)}</span><span class="s2">${st}</span>${ok?'':inS?'<span class="s2">장보기에 담겨 있어요</span>':`<button class="mini" data-act="shop-add" data-k="${n}">장보기 담기</button>`}</li>`}).join('');
+const hn=e.hot.map(u=>u.n);
+open(`<div class="dh${e.miss.length?' m':''}"><span class="ico">${ICON[r.ty]}</span><div class="dt"><h2 id="sh-t">${r.n}</h2><p>${r.d}</p></div>${xBtn}</div>
+<div class="meta"><span>1인분</span><span>${r.t}분</span>${r.tools.map(t=>`<span>${t}</span>`).join('')}</div>
+${hn.length?`<p class="hl">기한이 임박한 ${hn.join(', ')}${jo(hn[hn.length-1],'을','를')} 쓸 수 있어요</p>`:''}${e.miss.length?`<p class="hl y">${e.miss.join(', ')}만 있으면 만들 수 있어요</p>`:''}
+<h3>재료<small>1인분 기준</small></h3><ul class="ing">${rows}</ul>
+<h3>양념</h3><div class="pills">${r.sea.length?r.sea.map(s=>`<span class="pill ${S.sea[s]?'on':'off'}">${s}</span>`).join(''):'<span class="sub">따로 필요 없어요</span>'}</div>${e.sea.length?'<p class="sub">없는 양념은 빼거나 비슷한 걸로 대신해도 괜찮아요.</p>':''}
+<h3>만드는 법<small>다 한 단계는 눌러서 체크</small></h3><ol class="steps">${r.steps.map((s,k)=>`<li><button data-act="step" aria-pressed="false"><span>${k+1}</span><em>${s}</em></button></li>`).join('')}</ol>
+<div class="tip"><b>팁</b>${r.tip}</div>
+<div class="sbar"><button class="btn primary big" data-act="cook" data-id="${r.id}">요리 완료 · 재료 차감</button></div>`)};
+
+const cook=id=>{const r=R.find(x=>x.id===id);if(!r)return;const e=ev(r),ch=[];let res=0;
+for(const u of e.use){let need=u.need;const its=S.items.filter(i=>i.n===u.n).sort((a,b)=>left(a.exp)-left(b.exp)),un=its[0].u;
+for(const it of its){if(need<=1e-9)break;const t=Math.min(it.q,need);it.q=+(it.q-t).toFixed(2);need-=t}
+if(u.d<=3)res++;S.items=S.items.filter(i=>i.q>1e-9);ch.push({n:u.n,u:un,b:u.q,a:hv(u.n).q})}
+S.stats.cooked++;S.stats.used+=ch.length;S.stats.rescued+=res;S.log.unshift({d:iso(today()),n:r.n,it:ch.map(c=>c.n)});S.log=S.log.slice(0,60);
+render();
+const rem=ch.filter(c=>c.a>0),rn=rem.map(c=>c.n),nx=R.filter(x=>x.id!==r.id).map(ev).filter(x=>x.tool&&!x.miss.length&&x.use.some(u=>rn.includes(u.n))).sort((a,b)=>b.sc-a.sc).slice(0,3);
+open(`<div class="sh-h" style="justify-content:flex-end">${xBtn}</div><div class="donehd"><span class="bigck">${CK}</span><h2 id="sh-t">맛있게 드세요!</h2><p>${r.n} 완성. 재료 ${ch.length}가지를 냉장고에서 뺐어요${res?`. 그중 ${res}가지는 기한 임박 재료였어요`:''}.</p></div>
+<h3>냉장고 변화</h3><ul class="ing">${ch.map(c=>`<li class="${c.a>0?'have':'gone'}"><span class="mk">${CK}</span><b>${c.n}</b><span class="amt">${fmt(c.b,c.u)} → ${c.a>0?fmt(c.a,c.u):'다 씀'}</span></li>`).join('')}</ul>
+${nx.length?`<h3>남은 재료로 이어서 만들기</h3><p class="sub" style="margin:-4px 0 10px">남은 재료: ${rem.slice(0,4).map(c=>`${c.n} ${fmt(c.a,c.u)}`).join(', ')}</p><div class="cards one">${nx.map(card).join('')}</div>`:''}
+<div class="sbar"><button class="btn primary big" data-act="close">냉장고로 돌아가기</button></div>`)};
+
+const addItem=(n,q,u,st,exp)=>{const ex=S.items.find(i=>i.n===n&&i.st===st&&i.u===u&&i.exp===exp);if(ex)ex.q=+(ex.q+q).toFixed(2);else S.items.push({id:uid(),n,q,u,st,exp,c:CAT[n]?CAT[n].c:'pantry'})};
+const addS=()=>open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">재료 추가</h2>${xBtn}</div>
+<h3>자취 필수템 빠른 추가</h3><p class="sub">누를 때마다 기본 수량만큼 냉장고에 들어가요.</p>
+<div class="quick">${C.filter(c=>c[7]).map(([n,u,q,,,c])=>`<button class="qk" data-act="quick" data-k="${n}"><span class="ini" style="--c:${CATS[c][1]}">${n[0]}</span>${n}<small>+${fmt(q,u)}</small></button>`).join('')}</div>
+<h3>직접 입력</h3><form id="addf" class="form" autocomplete="off"><label for="f-n">재료 이름</label><input id="f-n" list="catlist" required placeholder="예: 양파">
+<div class="two"><div><label for="f-q">수량과 단위</label><div class="qrow"><input id="f-q" type="number" min="0" step="any" inputmode="decimal" value="1"><input id="f-u" value="개" aria-label="단위"></div></div><div><label for="f-e">유통기한</label><input id="f-e" type="date" value="${plus(7)}"></div></div>
+<label>보관</label>${seg('f-st','냉장')}
+<button class="btn primary big" style="margin-top:18px">냉장고에 넣기</button></form>`);
+const edS=id=>{const it=S.items.find(i=>i.id===id);if(!it)return;ui.ed={id,q:it.q};const c=CATS[it.c]||CATS.pantry;
+open(`<div class="sh-h"><span class="ini" style="--c:${c[1]}">${esc(it.n[0])}</span><div style="flex:1"><h2 id="sh-t">${esc(it.n)}</h2><p class="sub">${c[0]} · ${it.st}</p></div>${xBtn}</div>
+<div class="form"><label>남은 양</label><div class="stepper"><button type="button" data-act="dec" aria-label="줄이기">−</button><output id="e-q">${fmt(it.q,it.u)}</output><button type="button" data-act="inc" aria-label="늘리기">+</button></div>
+<label for="e-e">유통기한</label><input id="e-e" type="date" value="${it.exp}"><label>보관</label>${seg('e-st',it.st)}</div>
+<button class="btn primary big" style="margin-top:18px" data-act="e-save">저장</button>
+<div class="row"><button class="btn ghost" data-act="e-ate">다 먹었어요</button><button class="btn ghost danger" data-act="e-waste">버렸어요</button></div>`)};
+const confirmS=a=>{ui.cf=a;const rs=a==='reset';open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">${rs?'샘플 데이터로 되돌릴까요?':'모두 비우고 새로 시작할까요?'}</h2>${xBtn}</div><p>${rs?'지금 냉장고, 장보기, 기록이 샘플 데이터로 바뀌어요.':'냉장고, 장보기, 기록이 모두 지워지고 기본 양념만 남아요.'} 되돌릴 수 없어요.</p><div class="row"><button class="btn ghost" data-act="close">취소</button><button class="btn primary" data-act="yes">${rs?'되돌리기':'비우기'}</button></div>`)};
+const rmItem=(id,waste)=>{S.items=S.items.filter(i=>i.id!==id);waste?S.stats.wasted++:S.stats.used++};
+const authMsg=e=>{const m=String(e&&e.message||e||'');if(/invalid login/i.test(m))return'이메일 또는 비밀번호가 맞지 않아요';if(/already (registered|exists)/i.test(m))return'이미 가입된 이메일이에요. 로그인해 주세요';if(/not confirmed/i.test(m))return'메일함의 인증 링크를 먼저 눌러 주세요';if(/rate|too many/i.test(m))return'요청이 많아요. 잠시 후 다시 시도해 주세요';if(/password/i.test(m))return'비밀번호는 6자 이상이어야 해요';if(/fetch|network/i.test(m))return'인터넷 연결을 확인해 주세요';return'문제가 생겼어요: '+m};
+const authS=(msg='')=>{if(!sb){toast('이 주소에서는 로그인을 쓸 수 없어요');return}const su=ui.amode==='signup';
+open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">${su?'회원가입':'로그인'}</h2>${xBtn}</div>
+<p class="sub">로그인하면 휴대폰과 PC에서 같은 냉장고를 쓸 수 있어요.</p>
+<div class="seg" role="group" aria-label="로그인 또는 회원가입" style="margin-top:14px"><button type="button" data-act="amode" data-k="login" class="${su?'':'on'}" aria-pressed="${!su}">로그인</button><button type="button" data-act="amode" data-k="signup" class="${su?'on':''}" aria-pressed="${su}">회원가입</button></div>
+<form id="authf" class="form"><label for="a-email">이메일</label><input id="a-email" type="email" required autocomplete="email" placeholder="name@example.com" value="${esc(ui.aemail||'')}">
+<label for="a-pw">비밀번호</label><input id="a-pw" type="password" required minlength="6" autocomplete="${su?'new-password':'current-password'}" placeholder="6자 이상">
+<p id="a-err" class="err${msg?' ok':''}" role="alert">${esc(msg)}</p><button id="a-go" class="btn primary big">${su?'회원가입':'로그인'}</button></form>
+<p class="center"><button class="link" data-act="guest">로그인 없이 둘러보기</button></p><p class="note" style="margin:0;text-align:center">둘러보기는 샘플 데이터로 시작하고, 이 브라우저에만 저장돼요.</p>`)};
+const startCloud=async user=>{acct.mode='cloud';acct.user=user;acct.last='';acct.loading=true;setStatus('불러오는 중');
+  let row=null;try{const{data,error}=await sb.from('user_state').select('data').eq('user_id',user.id).maybeSingle();if(error)throw error;row=data}
+  catch(e){console.warn(e);acct.loading=false;acct.mode='guest';acct.user=null;setStatus('');S=load();render();toast('계정 데이터를 불러오지 못했어요. 둘러보기 모드로 열게요');return}
+  if(row&&row.data&&Array.isArray(row.data.items)){S=row.data;acct.last=JSON.stringify(S)}
+  else{let g=null;try{g=JSON.parse(lsGet(KEY))}catch(e){}S=g&&Array.isArray(g.items)&&!g.sample?g:blank()}
+  acct.loading=false;ui.sel.clear();ui.edit=false;lsSet('hankki-mode','cloud');setStatus(acct.last?'저장됨':'저장 중');render()};
+const authGo=async()=>{const email=$('#a-email').value.trim(),pw=$('#a-pw').value,su=ui.amode==='signup',err=$('#a-err'),btn=$('#a-go');
+  err.className='err';err.textContent='';if(pw.length<6){err.textContent='비밀번호는 6자 이상이어야 해요';return}
+  ui.aemail=email;btn.disabled=true;btn.textContent=su?'가입하는 중':'로그인하는 중';
+  try{const r=su?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});if(r.error)throw r.error;
+    if(!r.data.session){ui.amode='login';authS('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.');return}
+    close();toast(su?'가입했어요. 환영해요':'로그인했어요');await startCloud(r.data.session.user)}
+  catch(e){err.textContent=authMsg(e);btn.disabled=false;btn.textContent=su?'회원가입':'로그인'}};
+const acctS=()=>{if(acct.mode!=='cloud'){ui.amode=ui.amode||'login';authS();return}if(acct.status==='저장 실패')push();
+  open(`<div class="sh-h"><h2 id="sh-t" style="flex:1">내 계정</h2>${xBtn}</div><p style="margin:8px 0 0;font-weight:700">${esc(acct.user.email||'')}</p><p class="sub">${acct.status==='저장 실패'?'저장에 실패해서 다시 시도하고 있어요. 인터넷 연결을 확인해 주세요.':'냉장고와 기록이 계정에 저장돼요. 휴대폰과 PC에서 같은 냉장고를 쓸 수 있어요.'}</p><div class="row"><button class="btn ghost" data-act="close">닫기</button><button class="btn ghost danger" data-act="logout">로그아웃</button></div>`)};
+const logout=async()=>{if(acct.timer)await push();try{await sb.auth.signOut()}catch(e){}acct.mode='guest';acct.user=null;acct.last='';setStatus('');lsSet('hankki-mode','guest');S=load();ui.sel.clear();close();render();toast('로그아웃했어요')};
+const acctBox=()=>acct.mode==='cloud'?`<div class="acctbox"><div><b>${esc(acct.user.email||'')}</b><small>계정에 저장돼요 · 휴대폰과 PC에서 같은 냉장고</small></div><button class="btn ghost sm" data-act="logout">로그아웃</button></div>`:`<div class="acctbox"><div><b>둘러보기 모드</b><small>데이터가 이 브라우저에만 저장돼요</small></div>${sb?'<button class="btn primary sm" data-act="acct">로그인 · 회원가입</button>':''}</div>`;
+
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,k=b.dataset.k,id=b.dataset.id;
+switch(a){
+case 'mag':if(ui.edit)edS(id);else{ui.sel.has(id)?ui.sel.delete(id):ui.sel.add(id);render()}break;
+case 'edit':ui.edit=!ui.edit;render();break;
+case 'add':addS();break;
+case 'sea':S.sea[k]=!S.sea[k];render();break;
+case 'tool':S.tools[k]=!S.tools[k];render();break;
+case 'go-rec':go('recipes');break;
+case 'clear-sel':ui.sel.clear();render();break;
+case 'use-urgent':ui.sel=new Set(S.items.filter(i=>left(i.exp)<=3).map(i=>i.id));go('recipes');break;
+case 'time':ui.time=+k;render();break;
+case 'more':ui.more=!ui.more;render();break;
+case 'open':detail(id);break;
+case 'close':close();break;
+case 'step':b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');break;
+case 'shop-add':if(!S.shop.some(s=>s.n===k))S.shop.push({n:k,done:false});render();toast(`${k}${jo(k,'을','를')} 장보기에 담았어요`);if(ui.cur)detail(ui.cur);break;
+case 'shop-ck':S.shop[+k].done=!S.shop[+k].done;render();break;
+case 'shop-del':S.shop.splice(+k,1);render();break;
+case 'shop-move':{const d=S.shop.filter(s=>s.done);d.forEach(s=>{const c=CAT[s.n];addItem(s.n,c?c.q:1,c?c.u:'개',c?c.st:'냉장',plus(c?c.d:7))});S.shop=S.shop.filter(s=>!s.done);render();toast(`${d.length}가지 재료를 냉장고에 넣었어요`);break}
+case 'quick':{const c=CAT[k];addItem(k,c.q,c.u,c.st,plus(c.d));render();toast(`${k} ${fmt(c.q,c.u)} 넣었어요`);break}
+case 'seg':b.closest('.seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));break;
+case 'inc':case 'dec':{const it=S.items.find(i=>i.id===ui.ed?.id);if(!it)break;const s=(CAT[it.n]||{}).step||1;ui.ed.q=Math.max(0,+(ui.ed.q+(a==='inc'?s:-s)).toFixed(2));$('#e-q').textContent=fmt(ui.ed.q,it.u);break}
+case 'e-save':{const it=S.items.find(i=>i.id===ui.ed?.id);if(!it){close();break}it.exp=$('#e-e').value||it.exp;it.st=pn.querySelector('#e-st .on')?.dataset.v||it.st;it.q=ui.ed.q;if(it.q<=0)rmItem(it.id,false);close();render();toast(it.q<=0?`${it.n} 다 썼어요`:'저장했어요');break}
+case 'e-ate':case 'e-waste':{const it=S.items.find(i=>i.id===ui.ed?.id);if(!it){close();break}rmItem(it.id,a==='e-waste');close();render();toast(a==='e-waste'?'버린 재료로 기록했어요':`${it.n} 끝까지 다 먹었어요`);break}
+case 'acct':acctS();break;
+case 'amode':ui.aemail=$('#a-email')?.value||ui.aemail;ui.amode=k;authS();break;
+case 'guest':lsSet('hankki-mode','guest');close();toast('둘러보기 모드예요. 언제든 로그인할 수 있어요');break;
+case 'logout':logout();break;
+case 'cook':cook(id);break;
+case 'reset':case 'wipe':confirmS(a);break;
+case 'yes':S=ui.cf==='reset'?seed():blank();ui.sel.clear();ui.edit=false;close();render();toast(ui.cf==='reset'?'샘플 데이터로 되돌렸어요':'냉장고를 비웠어요. 재료를 추가해 보세요');break;
+}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+if(f.id==='authf'){authGo();return}
+if(f.id==='addf'){const n=$('#f-n').value.trim();if(!n)return;const q=parseFloat($('#f-q').value)||1,u=$('#f-u').value.trim()||'개',st=pn.querySelector('#f-st .on')?.dataset.v||'냉장',exp=$('#f-e').value||plus(7);addItem(n,q,u,st,exp);close();render();toast(`${n} ${fmt(q,u)} 넣었어요`)}
+else if(f.id==='shopf'){const v=$('#shop-in').value.trim();if(!v)return;if(!S.shop.some(s=>s.n===v))S.shop.push({n:v,done:false});render();$('#shop-in').focus()}});
+document.addEventListener('input',e=>{if(e.target.id!=='f-n')return;const c=CAT[e.target.value.trim()];if(!c)return;$('#f-q').value=c.q;$('#f-u').value=c.u;$('#f-e').value=plus(c.d);pn.querySelectorAll('#f-st button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.st))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sh.classList.contains('open'))close()});
+const route=()=>{const h=location.hash.slice(1);ui.tab=VIEWS[h]?h:'fridge';close();render();window.scrollTo(0,0)};
+addEventListener('hashchange',route);
+const start=async d=>{if(d&&Array.isArray(d.items))S=d;$('#catlist').innerHTML=C.map(c=>`<option value="${c[0]}">`).join('');route();paintAcct();
+  if(!sb)return;
+  try{const{data}=await sb.auth.getSession();if(data&&data.session){await startCloud(data.session.user);return}}catch(e){console.warn(e)}
+  if(lsGet('hankki-mode')!=='guest'){ui.amode='signup';authS()}};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
